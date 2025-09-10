@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Productive Day Predictor</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <style>
+  body {
+    background: linear-gradient(135deg, #e0f7fa, #fce4ec);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+  }
+  .card {
+    border-radius: 1.5rem;
+    border: none;
+    width: 100%;
+    max-width: 1500px;   /* ✅ Wider for desktop screens */
+    min-width: 320px;   /* ✅ Safe for mobile */
+  }
+  .form-label {
+    font-weight: 500;
+  }
+</style>
+</head>
+<body>
+  <div class="container px-3">
+    <div class="card shadow-lg p-4">
+      <h2 class="text-center mb-2">☕ Productive Day Predictor 💻</h2>
+      <p class="text-center text-muted mb-4">(Predict whether your day will be productive!)</p>
+
+      <form id="predictForm" class="needs-validation" novalidate>
+        <!-- Coffee -->
+        <div class="mb-3">
+          <label for="coffee" class="form-label"><i class="bi bi-cup-hot"></i> Coffee Intake </label>
+          <input type="number" class="form-control" id="coffee" min="0" max="6" required>
+          <div class="invalid-feedback">Please enter a value between 0 and 6.</div>
+        </div>
+
+        <!-- Meetings -->
+        <div class="mb-3">
+          <label for="meetings" class="form-label"><i class="bi bi-people"></i> Hours of Meetings </label>
+          <input type="number" step="0.5" class="form-control" id="meetings" min="0" max="5" required>
+          <div class="invalid-feedback">Please enter a value between 0 and 5.</div>
+        </div>
+
+        <!-- Bugs -->
+        <div class="mb-3">
+          <label for="bugs" class="form-label"><i class="bi bi-bug"></i> Bugs Assigned </label>
+          <input type="number" class="form-control" id="bugs" min="0" max="10" required>
+          <div class="invalid-feedback">Please enter a value between 0 and 10.</div>
+        </div>
+
+        <!-- LOC -->
+        <div class="mb-3">
+          <label for="loc" class="form-label"><i class="bi bi-code-slash"></i> Lines of Code </label>
+          <input type="number" class="form-control" id="loc" min="0" max="10000" required>
+          <div class="invalid-feedback">Please enter a value between 0 and 10000.</div>
+        </div>
+
+        <!-- Sleep -->
+        <div class="mb-3">
+          <label for="sleep" class="form-label"><i class="bi bi-moon-stars"></i> Hours of Sleep </label>
+          <input type="number" step="0.5" class="form-control" id="sleep" min="2" max="10" required>
+          <div class="invalid-feedback">Please enter a value between 2 and 10.</div>
+        </div>
+
+        <!-- Browsing -->
+        <div class="mb-3">
+          <label for="browsing" class="form-label"><i class="bi bi-globe"></i> Browsing Time </label>
+          <input type="number" step="0.5" class="form-control" id="browsing" min="0" max="5" required>
+          <div class="invalid-feedback">Please enter a value between 0 and 5.</div>
+        </div>
+
+        <div class="d-grid mt-3">
+          <button type="submit" class="btn btn-primary btn-lg">
+            <i class="bi bi-check-circle"></i> Predict
+          </button>
+        </div>
+      </form>
+
+      <div id="result" class="alert mt-4 d-none text-center" role="alert"></div>
+    </div>
+  </div>
+
+  <script>
+    // Bootstrap validation
+    (function () {
+      'use strict'
+      const forms = document.querySelectorAll('.needs-validation')
+      Array.from(forms).forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+          if (!form.checkValidity()) {
+            event.preventDefault()
+            event.stopPropagation()
+          }
+          form.classList.add('was-validated')
+        }, false)
+      })
+    })()
+
+    // Prediction submit
+    document.getElementById("predictForm").addEventListener("submit", async function (e) {
+  e.preventDefault();
+
+  const data = {
+    coffee: parseInt(document.getElementById("coffee").value),
+    meetings: parseInt(document.getElementById("meetings").value),
+    bugs: parseInt(document.getElementById("bugs").value),
+    loc: parseInt(document.getElementById("loc").value),
+    sleep: parseInt(document.getElementById("sleep").value),
+    browsing: parseInt(document.getElementById("browsing").value),
+  };
+
+  try {
+    const response = await fetch("/api/predict", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+
+    const result = await response.json();
+
+    if (result === 1) {
+      Swal.fire({
+        icon: "success",
+        title: "✅ Productive Day!",
+        text: "You’re likely to have a productive day ahead.",
+      });
+    } else if (result === 0) {
+      Swal.fire({
+        icon: "error",
+        title: "❌ Not a Productive Day",
+        text: "Be careful, you might struggle with productivity.",
+      });
+    } else {
+      Swal.fire({
+        icon: "warning",
+        title: "⚠ Unexpected Response",
+        text: "Server did not return a valid prediction.",
+      });
+    }
+  } catch (err) {
+    Swal.fire({
+      icon: "error",
+      title: "⚠ Error",
+      text: "Something went wrong: " + err.message,
+    });
+  }
+});
+  </script>
+</body>
+</html>
